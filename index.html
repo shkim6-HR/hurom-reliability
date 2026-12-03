@@ -380,10 +380,10 @@ document.querySelectorAll('.eq').forEach((b,i)=>{b.style.animationDelay=(.3+i*.0
 const BP=D.purpose||{},md=d=>d.slice(5).replace('-','/');
 function drawPurp(){const sel=new Set(SRC());const PG={};R.forEach(r=>(PG[r.purpose||'미정']??=[]).push(r));
 document.getElementById('purp').innerHTML=Object.entries(PG).map(([p,all])=>[p,all,all.filter(r=>sel.has(r))]).filter(([p,all,a])=>a.length&&(kmode==='오늘'||a.some(active))).map(([p,all,a])=>{const b=BP[p]||{},c=cnt(all);
-const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>pct(r)??0).reduce((x,y)=>x+y,0)/all.length);
+const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>r.status==='NG'?1:(pct(r)??0)).reduce((x,y)=>x+y,0)/all.length);const st=Math.round((all.length-c['진행 예정'])/all.length*100);
 const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(d)))].sort(),last=b.due_latest||ds[ds.length-1];
 const due=last?md(last)+(ds.length>1?' 외 '+(ds.length-1):''):'';
-return `<div class="p"><div class="top"><b>${one(p)}</b><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <b style="color:var(--ink)">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div></div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
+return `<div class="p"><div class="top"><b>${one(p)}</b><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div></div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
 drawPurp();
 fill()}
 const tick=()=>{const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('ko-KR',{hour12:false})};setInterval(tick,1000);
@@ -432,6 +432,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   const num = v => (v === null || v === "" || isNaN(Number(v))) ? null : Number(v);
   const pct = t => t.status === "완료" ? 100 : Math.min(100, t.progress_pct || 0);
+  // 목적 진척도: NG 도 시험을 마친 것으로 센다 (판정까지 끝남)
+  const ppct = t => t.status === "NG" ? 100 : pct(t);
   const r1 = x => Math.round(x * 10) / 10;
 
   function buildReliability(wb, models, recipients) {
@@ -466,8 +468,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const by_purpose = count("purpose");
     for (const k in by_purpose) {
       const ts = tests.filter(t => (t.purpose || "(미기재)") === k), td = ts.filter(t => t.share_today), o = by_purpose[k];
-      o.progress_all = r1(ts.reduce((s, t) => s + pct(t), 0) / ts.length);
-      o.progress_today = td.length ? r1(td.reduce((s, t) => s + pct(t), 0) / td.length) : null;
+      o.progress_all = r1(ts.reduce((s, t) => s + ppct(t), 0) / ts.length);
+      o.progress_today = td.length ? r1(td.reduce((s, t) => s + ppct(t), 0) / td.length) : null;
       o.due_dates = [...new Set(ts.map(t => t.due).filter(Boolean))].sort();
       o.due_latest = o.due_dates.length ? o.due_dates[o.due_dates.length - 1] : null;
     }
