@@ -446,7 +446,8 @@ const DOCP={};for(const k in DOCS.p)DOCP[DN(k)]=DOCS.p[k];
 const docSrc=p=>(DOCP[DN(p)]||[]).map(k=>DOCS.f[k]).filter(Boolean);
 const docFiles=p=>docSrc(p).flatMap(s=>s.f);
 const dU=u=>u[0]==='G'?`${DOCS.site}/_layouts/15/Doc.aspx?sourcedoc=%7B${u.slice(1)}%7D&action=default`:DOCS.site+u.split('/').map(x=>/%[0-9A-F]{2}/i.test(x)?x:encodeURIComponent(x)).join('/');
-const dD=u=>u[0]==='G'?`${DOCS.site}/_layouts/15/download.aspx?UniqueId=${u.slice(1)}`:dU(u)+'?download=1';
+// 내려받기는 SharePoint download.aspx 로만(?download=1 은 PDF·엑셀을 미리보기로 열어 버림)
+const dD=u=>`${DOCS.site}/_layouts/15/download.aspx?`+(u[0]==='G'?`UniqueId=%7B${u.slice(1)}%7D`:'SourceUrl='+encodeURIComponent(new URL(DOCS.site).pathname+decodeURIComponent(u)));
 const dExt=n=>(n.match(/\.([a-z0-9]+)$/i)||['',''])[1].toLowerCase();
 const dSize=b=>b>=1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
 const dTitle=n=>n.replace(/\.[a-z0-9]+$/i,'').replace(/^(시험\s*(결과서|계획서)(\(별지\))?\s*_\s*)+/,'').replace(/_/g,' ').trim()||n;
