@@ -379,8 +379,8 @@ document.querySelectorAll('.eq').forEach((b,i)=>{b.style.animationDelay=(.3+i*.0
 // 목적 (진척도·요구일 = reliability.json by_purpose, 메일과 같은 값)
 const BP=D.purpose||{},md=d=>d.slice(5).replace('-','/');
 function drawPurp(){const sel=new Set(SRC());const PG={};R.forEach(r=>(PG[r.purpose||'미정']??=[]).push(r));
-document.getElementById('purp').innerHTML=Object.entries(PG).map(([p,all])=>[p,all,all.filter(r=>sel.has(r))]).filter(([p,all,a])=>a.length&&(kmode==='오늘'||a.some(active))).map(([p,all,a])=>{const b=BP[p]||{},c=cnt(a);
-const pv=kmode==='오늘'?b.progress_today:b.progress_all;const v=pv!=null?pv/100:(a.map(r=>pct(r)??0).reduce((x,y)=>x+y,0)/a.length);
+document.getElementById('purp').innerHTML=Object.entries(PG).map(([p,all])=>[p,all,all.filter(r=>sel.has(r))]).filter(([p,all,a])=>a.length&&(kmode==='오늘'||a.some(active))).map(([p,all,a])=>{const b=BP[p]||{},c=cnt(all);
+const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>pct(r)??0).reduce((x,y)=>x+y,0)/all.length);
 const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(d)))].sort(),last=b.due_latest||ds[ds.length-1];
 const due=last?md(last)+(ds.length>1?' 외 '+(ds.length-1):''):'';
 return `<div class="p"><div class="top"><b>${one(p)}</b><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <b style="color:var(--ink)">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div></div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
@@ -508,7 +508,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     T.forEach(t => { const k = t.purpose || "(미기재)"; (P[k] = P[k] || []).push(t); });
     const cell = (w, bg) => '<td width="' + w + '%" bgcolor="' + bg + '" style="width:' + w + '%;height:10px;padding:0;background:' + bg + ';font-size:0;line-height:10px;">&nbsp;</td>';
     Object.entries(P).forEach(([p, ts]) => {
-      const v = Math.max(0, Math.min(100, Number((d.by_purpose[p] && d.by_purpose[p].progress_today) || 0))), c = col(v), lab = (+v.toFixed(1)) + "%";
+      const v = Math.max(0, Math.min(100, Number((d.by_purpose[p] && d.by_purpose[p].progress_all) || 0))), c = col(v), lab = (+v.toFixed(1)) + "%";
       out.push('<div style="margin:0 0 18px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;">'
         + '<tr><td style="padding:0 12px 6px 0;font-size:13px;font-weight:bold;line-height:1.5;color:#222222;text-align:left;word-wrap:break-word;">' + e(p) + '</td><td width="85" style="width:85px;padding:0 0 6px 0;font-size:14px;font-weight:bold;color:' + c[0] + ';text-align:right;white-space:nowrap;">' + lab + "</td></tr>"
         + '<tr><td colspan="2" style="padding:0 0 6px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;background:#E2E6E3;"><tr>'
