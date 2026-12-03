@@ -168,17 +168,36 @@ details.more{background:#fff;border:1px solid var(--line);border-radius:12px}det
 .lrow .lt{flex:1;min-width:0}.lrow .lt b{display:block;font-size:13.5px;line-height:1.35;word-break:keep-all}.lrow .lt span{font-size:11.5px;color:var(--sub)}
 .lrow .lc{display:flex;gap:4px;flex-shrink:0}.lrow .go{color:var(--sub)}
 @media (max-width:640px){.keys{grid-template-columns:1fr}.dtop{padding:14px 16px}.dbody{padding:14px 16px 24px}}
+.hist-only{display:none}body.hist .live-only{display:none}body.hist .hist-only{display:block}
+.hbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.hbar .filt{flex:1}
+.hsearch{width:260px;max-width:100%;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:inherit;font-size:13px}.hsearch:focus{outline:2px solid var(--g2);border-color:var(--g)}
+.hhead{display:grid;grid-template-columns:78px minmax(0,1fr) 112px 200px 150px;gap:12px;align-items:center;font-size:11px;color:var(--sub);padding:0 10px 6px;border-bottom:1px solid var(--line)}
+.htbl{display:flex;flex-direction:column}
+.hrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:78px minmax(0,1fr) 112px 200px 150px;gap:12px;align-items:center;padding:10px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;transition:background .15s}
+.hrow:hover{background:#f6f8f6}.hrow:hover .hp b{color:var(--g)}.hrow:hover .dchip{background:var(--g);color:#fff}.hrow:hover .dchip.none{background:#f1f2f1;color:#9aa19d}
+.hp{min-width:0}.hp b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hp small{display:block;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.hd{font-size:12px;color:var(--sub);white-space:nowrap}
+.hr .stack{margin-top:5px}.hr span{font-size:12px}
+.hdoc{display:flex;gap:4px;flex-wrap:wrap}
+.hst{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-align:center;white-space:nowrap}
+.hst.hrun{background:var(--g2);color:var(--g)}.hst.hwait{background:var(--wait2);color:var(--wait)}.hst.hdone{background:var(--done2);color:#4f5864}.hst.hng{background:var(--ng2);color:var(--ng)}.hst.hstop{background:#f1f2f1;color:#8a918d}
+.hmore{all:unset;cursor:pointer;text-align:center;font-size:12.5px;color:var(--g);padding:10px;font-weight:600}
+.trend{display:flex;flex-direction:column;gap:9px}.tm{display:grid;grid-template-columns:40px 1fr 96px;gap:10px;align-items:center;font-size:12px}.tm b{font-size:12.5px}.tm .stack{height:12px;border-radius:4px;background:transparent}.tm small{color:var(--sub)}
+.tleg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:12px}.tleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+@media(max-width:900px){.hhead{display:none}.hrow{grid-template-columns:70px 1fr;row-gap:6px}.hd,.hr,.hdoc{grid-column:2}}
 </style></head><body><div class="wrap">
 <header><div><h1 id="home" title="첫 화면으로" style="cursor:pointer">신뢰성 시험 진행 현황<span class="live-dot"><i></i>LIVE</span></h1><div class="sub" id="asof"></div></div><div style="display:flex;gap:10px;align-items:center"><div class="sub">품질보증팀 · Master 엑셀 기준</div><div class="mwrap"><button class="mailbtn" id="mailbtn">메일 보내기</button><div class="pick" id="pick"></div></div></div></header>
 <div class="src"><button class="sb go" id="sbRe" title="Master 엑셀을 지금 다시 읽음 (열어 두면 1분마다 저절로 확인) — Excel에서 열려 있으면 닫고 누르세요">⟳ 동기화</button><a class="sb" id="sbOd" href="https://hurom.sharepoint.com/sites/a___c398ba/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2Fa___c398ba%2FShared%20Documents%2FT_03_%EC%8B%A0%EB%A2%B0%EC%84%B1%C2%B7%EC%8B%9C%ED%97%98%2F%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%8B%9C%ED%97%98%20%ED%98%84%ED%99%A9" target="_blank" rel="noopener" title="SharePoint 폴더가 열리면 위쪽 「동기화」(또는 「내 파일에 바로 가기 추가」)를 한 번 누르면 Master가 이 PC에 늘 최신으로 받아집니다" style="text-decoration:none">☁ OneDrive 동기화 설정</a><button class="sb" id="sbOpen" title="처음 한 번만 고르면 다음부터 열 때마다 자동으로 읽음 — OneDrive 폴더면 Master 파일에 「항상 이 장치에 유지」를 켜 두세요">Master 엑셀 열기</button><button class="sb" id="sbDocs" title="시험 목적별 계획서·결과서 등을 SharePoint 에서 바로 열거나 받기">📁 시험 자료</button><span class="st" id="sst"></span><input type="file" id="sfile" accept=".xlsx,.xlsm" hidden></div>
 <div class="filt kmode" id="kmode"></div><div class="kpis" id="kpis"></div>
 <div id="detail" class="card"></div><div class="docov" id="docov"><div class="docpane" id="docpane"></div></div>
-<div class="card" style="animation-delay:.08s;margin-bottom:14px"><h2>시험 목적별 진척도 <small>메인 시험 항목 전체 진행률 · 진행 중·예정이 있는 목적</small></h2><div class="purp" id="purp"></div></div>
+<div class="card hist-only" id="cHist" style="animation-delay:.08s;margin-bottom:14px"><h2><span>시험 이력 <small>끝난 시험까지 모든 시험 목적 · 최근 의뢰 순 · 줄을 누르면 계획서·결과서</small></span></h2><div class="hbar"><div class="filt" id="hf"></div><input class="hsearch" id="hq" placeholder="목적·모델 이름으로 찾기 (예: VM300, 착즙망)"></div><div class="hhead"><span>상태</span><span>시험 목적 · 모델</span><span>의뢰 → 종료</span><span>시험 결과</span><span>자료</span></div><div class="htbl" id="htbl"></div></div>
+<div class="card live-only" id="cPurp" style="animation-delay:.08s;margin-bottom:14px"><h2>시험 목적별 진척도 <small>메인 시험 항목 전체 진행률 · 진행 중·예정이 있는 목적</small></h2><div class="purp" id="purp"></div></div>
 <div class="grid2">
- <div class="card" style="animation-delay:.1s"><h2><span>모델별 현황 <small>누르면 장비별 진행</small></span><button class="addb" id="madd">+ 모델 추가</button></h2><div class="filt" id="mf" style="margin-bottom:10px"></div><div class="models" id="models"></div></div>
+ <div class="card hist-only" id="cTrend" style="animation-delay:.1s"><h2>월별 의뢰 <small>의뢰일 기준 · 시험 항목 수와 지금 상태</small></h2><div class="trend" id="trend"></div></div>
+  <div class="card live-only" id="cModels" style="animation-delay:.1s"><h2><span>모델별 현황 <small>누르면 장비별 진행</small></span><button class="addb" id="madd">+ 모델 추가</button></h2><div class="filt" id="mf" style="margin-bottom:10px"></div><div class="models" id="models"></div></div>
  <div class="card" style="animation-delay:.15s"><h2>NG 발생 <small id="ngc"></small></h2><div class="ng-list" id="ngs"></div></div>
 </div>
-<div class="card" style="animation-delay:.2s;margin-bottom:14px"><h2>장비별 가동 <small title="일일 가동 시간 ÷ 8h (엑셀 기준) · 같은 장비 동시 시험은 가장 긴 것 하나만 → 100% 넘지 않음" style="cursor:help">진행 중 시험 기준 ⓘ</small></h2><div class="eqs" id="eqs"></div></div>
+<div class="card live-only" id="cEq" style="animation-delay:.2s;margin-bottom:14px"><h2>장비별 가동 <small title="일일 가동 시간 ÷ 8h (엑셀 기준) · 같은 장비 동시 시험은 가장 긴 것 하나만 → 100% 넘지 않음" style="cursor:help">진행 중 시험 기준 ⓘ</small></h2><div class="eqs" id="eqs"></div></div>
 </div>
 <div id="modal"></div><div id="toast"></div>
 <script>
@@ -312,7 +331,7 @@ let kmode='오늘';const TODAY=(D.asof||'').slice(0,10);const isShare=r=>r.share
 function drawKpi(){const src=SRC(),C=cnt(src);
 document.getElementById('kpis').innerHTML=ORDER.map((s,i)=>`<div class="card kpi k-${ST[s][0]}" style="animation-delay:${i*.05}s"><div class="l"><span class="dot" style="background:${ST[s][1]}"></span>${s}</div><div class="n" data-to="${C[s]}">0</div></div>`).join('');
 document.querySelectorAll('.kpi .n').forEach((e,i)=>{setTimeout(()=>{countUp(e,+e.dataset.to);setTimeout(()=>e.classList.add('pop'),900)},i*120)});
-document.getElementById('kmode').innerHTML=['오늘','누적'].map(f=>`<button class="${f===kmode?'on':''}">${f==='오늘'?'오늘 공유 ('+R.filter(isShare).length+')':'전체 누적 ('+R.length+')'}</button>`).join('');
+document.getElementById('kmode').innerHTML=['오늘','누적'].map(f=>`<button class="${f===kmode?'on':''}">${f==='오늘'?'오늘 공유 ('+R.filter(isShare).length+')':'전체 누적 · 시험 이력 ('+R.length+')'}</button>`).join('');document.body.classList.toggle('hist',kmode==='누적');
 document.querySelectorAll('#kmode button').forEach((b,i)=>b.onclick=()=>{kmode=i?'누적':'오늘';drawAll()});
 document.querySelectorAll('.kpi').forEach((k,i)=>{k.style.cursor='pointer';k.title=ORDER[i]+' 시험 보기';k.onclick=()=>openStatus(ORDER[i])})}
 // 숫자 카드 → 그 상태 시험을 모델별로 (김선희 님 요청 11-23)
@@ -320,7 +339,7 @@ function openStatus(s){const a=SRC().filter(r=>r.status===s),g={};a.forEach(r=>(
 const ent=Object.entries(g).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
 showDetail(`<div class="dhead"><div><h3><span class="dot" style="background:${ST[s][1]};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px"></span>${esc(s)} ${a.length}건</h3><div class="sub">${kmode==='오늘'?'오늘 공유(Y) 시험':'전체 누적 시험'} · 모델 ${ent.length}개</div></div><button class="x">닫기</button></div>`+
 (ent.map(([m,t])=>`<div class="sec">${esc(m)} · ${t.length}건</div><div class="tests">${t.sort((x,y)=>(x.purpose||'').localeCompare(y.purpose||'')).map(r=>`<div style="font-size:12px;color:#2f6b4f;margin:6px 0 2px">📌 ${r.purpose?`<span class="plink" data-doc="${encodeURIComponent(r.purpose)}" title="시험 자료 보기">${one(r.purpose)}</span> ${docChip(r.purpose)}`:'목적 미기재'}${r.equip?' · '+one(r.equip):''}</div>`+testRow(r)).join('')}</div>`).join('')||'<div class="sub" style="padding:8px 0">해당 시험 없음</div>'),1);document.getElementById('detail').classList.remove('hidedone')}
-function drawAll(){drawKpi();if(typeof drawModels==='function'){drawModels();drawNg();drawPurp()}}
+function drawAll(){drawKpi();if(typeof drawModels==='function'){drawModels();drawNg();drawPurp();drawHist()}}
 drawKpi();
 // 모델 (엑셀 모델 + models.json 사진·분류 + 화면에서 추가/고친 것)
 const MK='rel_models_v1',norm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
@@ -477,6 +496,26 @@ const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(
 const due=last?md(last)+(ds.length>1?' 외 '+(ds.length-1):''):'';
 return `<div class="p"><div class="top"><button class="pname" data-doc="${encodeURIComponent(p)}" title="이 시험의 계획서·결과서 보기">${one(p)} ${docChip(p)}</button><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div></div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
 drawPurp();
+// 전체 누적 = 시험 이력 (김선희 님 12-03: 누적에 진척도·모델·장비가 섞여 이상함 + 끝난 시험 자료는 어디서 보나)
+let hfilter='전체',hall=false;const HF=['전체','진행 중','완료','NG 있음','자료 있음'];
+const mdN=s=>{const m=String(s||'').match(/^(?:\d{4}-)?(\d{1,2})[-/](\d{1,2})/);return m?(+m[1])*100+(+m[2]):0};
+const hOk=(f,x)=>f==='전체'||(f==='진행 중'?(x.st[1]==='hrun'||x.st[1]==='hwait'):f==='완료'?(x.st[1]==='hdone'||x.st[1]==='hng'):f==='NG 있음'?x.c.NG>0:x.f.length>0);
+function histList(){const g={};R.forEach(r=>{const k=DN(r.purpose)||'목적 미기재';(g[k]??=[]).push(r)});
+return Object.entries(g).map(([p,rs])=>{const c=cnt(rs),recv=rs.map(r=>r.recv||'').filter(d=>/^\d{4}-/.test(d)).sort()[0]||'',ends=rs.map(r=>String(r.end||'')).filter(e=>mdN(e)).sort((a,b)=>mdN(a)-mdN(b)).map(e=>{const n=mdN(e);return Math.floor(n/100)+'/'+n%100});
+const st=c['진행 중']?['진행 중','hrun']:c['진행 예정']?['진행 예정','hwait']:c.NG?['NG 종료','hng']:(c['진행 중지']&&!c['완료'])?['중지','hstop']:['완료','hdone'];
+return {p,rs,c,st,recv,end:st[1]==='hrun'||st[1]==='hwait'?'':(ends.pop()||''),f:docFiles(p)}}).sort((a,b)=>b.recv.localeCompare(a.recv)||a.p.localeCompare(b.p))}
+function drawHist(){if(kmode!=='누적')return;const all=histList(),w=DN(document.getElementById('hq').value).toLowerCase();
+const L=all.filter(x=>hOk(hfilter,x)&&(!w||(x.p+' '+x.rs.map(r=>r.model).join(' ')).toLowerCase().includes(w))),show=hall||w?L:L.slice(0,25);
+document.getElementById('hf').innerHTML=HF.map(f=>`<button class="${f===hfilter?'on':''}">${f} ${all.filter(x=>hOk(f,x)).length}</button>`).join('');
+document.querySelectorAll('#hf button').forEach((b,i)=>b.onclick=()=>{hfilter=HF[i];hall=false;drawHist()});
+document.getElementById('htbl').innerHTML=show.map(x=>{const n=x.rs.length,pl=x.f.filter(f=>f[1]==='plan'),rs=x.f.filter(f=>f[1]==='result'),pdf=a=>a.some(f=>dExt(f[0])==='pdf')?' PDF':'';
+const end=x.end?String(x.end).replace(/^\d{4}-/,'').replace('-','/'):(x.st[1]==='hrun'||x.st[1]==='hwait'?'진행 중':'-');
+return `<button class="hrow" data-doc="${encodeURIComponent(x.p)}" title="계획서·결과서 보기"><span><span class="hst ${x.st[1]}">${x.st[0]}</span></span><div class="hp"><b>${one(x.p)}</b><small>${esc([...new Set(x.rs.map(r=>DN(r.model)).filter(Boolean))].join(', ')||'모델 미기재')}</small></div><div class="hd">${x.recv?esc(md(x.recv)):'-'} → ${esc(end)}</div><div class="hr"><span>완료 ${x.c['완료']}${x.c.NG?` · <b style="color:var(--ng)">NG ${x.c.NG}</b>`:''}${x.c['진행 중']?' · 진행 '+x.c['진행 중']:''}${x.c['진행 예정']?' · 예정 '+x.c['진행 예정']:''}${x.c['진행 중지']?' · 중지 '+x.c['진행 중지']:''} <small style="color:var(--sub)">/ ${n}건</small></span>${stackHtml(x.rs)}</div><div class="hdoc">${x.f.length?(pl.length?`<span class="dchip">📋 계획${pdf(pl)}</span>`:'')+(rs.length?`<span class="dchip">📊 결과${pdf(rs)}</span>`:'')+(!pl.length&&!rs.length?`<span class="dchip">📁 자료 ${x.f.length}</span>`:''):'<span class="dchip none">자료 없음</span>'}</div></button>`}).join('')+(show.length<L.length?`<button class="hmore" id="hmore">${L.length-show.length}개 더 보기 ▾</button>`:'')||'<div class="sub" style="padding:12px">해당 시험 없음</div>';
+const hm=document.getElementById('hmore');if(hm)hm.onclick=()=>{hall=true;drawHist()};
+const M={};R.forEach(r=>{const k=/^\d{4}-\d{2}/.test(r.recv||'')?r.recv.slice(0,7):null;if(k)(M[k]??=[]).push(r)});const ks=Object.keys(M).sort().reverse(),mx=Math.max(1,...ks.map(k=>M[k].length));
+document.getElementById('trend').innerHTML=ks.map(k=>{const a=M[k],c=cnt(a),np=new Set(a.map(r=>DN(r.purpose))).size;return `<div class="tm"><b>${+k.slice(5)}월</b><div class="stack" style="width:${a.length/mx*100}%">${ORDER.map(s=>`<i style="background:${ST[s][1]}" data-w="${c[s]/a.length*100}%"></i>`).join('')}</div><small>${a.length}건 · 목적 ${np}개</small></div>`}).join('')+`<div class="tleg">${ORDER.map(s=>`<span><i style="background:${ST[s][1]}"></i>${s}</span>`).join('')}</div>`;fill()}
+document.getElementById('hq').oninput=()=>{hall=false;drawHist()};
+drawHist();
 fill()}
 const tick=()=>{const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('ko-KR',{hour12:false})};setInterval(tick,1000);
 // 30초마다 숫자 반짝임만 (다시 세지 않음)
