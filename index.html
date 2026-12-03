@@ -20,7 +20,7 @@ h2{font-size:15px;margin:0 0 12px;display:flex;align-items:baseline;justify-cont
 .m b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3;word-break:keep-all}.m .c{color:var(--sub);font-size:12px;margin:2px 0 8px}
 .stack{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .ng-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;overflow-x:hidden}
-.ng{display:flex;gap:10px;padding:10px;border-radius:10px;background:var(--ng2)}.ng .t{font-weight:600}.ng .s{color:#7a3a35;font-size:12px}.ng svg{width:26px;height:26px}
+.ng{display:flex;gap:10px;padding:10px;border-radius:10px;background:var(--ng2)}.ng .t{font-weight:600}.ng .s{color:#7a3a35;font-size:12px;white-space:pre-line;line-height:1.55;margin-top:3px}.ng svg{width:26px;height:26px}
 .eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .eq{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;transition:.2s;background:#fff;font:inherit;color:inherit}
 .eq:hover{border-color:var(--g);transform:translateY(-2px)}.eq.idle{opacity:.5}
@@ -364,7 +364,9 @@ showDetail(`<div class="dhead"><div style="display:flex;gap:12px;align-items:cen
 const isNew=r=>[r.recv,r.end].some(d=>d&&String(d).slice(0,10)===TODAY);
 function drawNg(){const ng=SRC().filter(r=>r.status==='NG').sort((x,y)=>(y.recv||'').localeCompare(x.recv||'')),all=R.filter(r=>r.status==='NG').length;
 document.getElementById('ngc').textContent=(kmode==='오늘'?'오늘 ':'전체 누적 ')+ng.length+'건';
-document.getElementById('ngs').innerHTML=ng.length?ng.map(r=>`<div class="ng"><div>${icon(r.equip)}</div><div><div class="t">${isNew(r)?'<span class="newb">NEW</span>':''}${one(r.model)} · ${one(r.item)}</div><div class="s">${one(r.note||'특이사항 없음')}${r.end?' · '+esc(r.end):''}</div></div></div>`).join('')
+document.getElementById('ngs').innerHTML=ng.length?ng.map(r=>`<div class="ng"><div>${icon(r.equip)}</div><div><div class="t">${isNew(r)?'<span class="newb">NEW</span>':''}${one(r.model)} · ${one(r.item)}</div><div class="s">${esc(String(r.note||'특이사항 없음').trim().replace(/[ 	]*
+\s*/g,'
+'))}${r.end?' · '+esc(r.end):''}</div></div></div>`).join('')
 :`<div class="ngnone"><b>${kmode==='오늘'?'오늘 NG 없음':'NG 없음'}</b>${kmode==='오늘'&&all?`누적 NG ${all}건은 「전체 누적」에서 봅니다`:''}</div>`;
 document.querySelectorAll('.ng').forEach((b,i)=>b.style.animationDelay=(.3+i*.05)+'s')}
 drawNg();
