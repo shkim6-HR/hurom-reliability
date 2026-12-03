@@ -48,7 +48,7 @@ h2{font-size:15px;margin:0 0 12px;display:flex;align-items:baseline;justify-cont
 .eqn b{display:block}.eqn span{font-size:12px;color:var(--sub)}
 .tests{display:flex;flex-direction:column;gap:8px}
 .tr{display:grid;grid-template-columns:1fr 150px 48px;gap:10px;align-items:center;font-size:13px}.tr.isng{background:var(--ng2);border-radius:8px;padding:4px 6px}
-.tr .nm{min-width:0}.tr .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr .nm small{color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .nm{min-width:0}.tr .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr .nm small{color:var(--sub);display:block;white-space:pre-line;line-height:1.55;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
 .tr .pc{text-align:right;font-variant-numeric:tabular-nums}
 .mailbtn{border:0;background:var(--g);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}.mailbtn:hover{background:#2f7742;transform:translateY(-1px)}
 .mwrap{position:relative}.pick{position:absolute;right:0;top:44px;z-index:5;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.15);padding:14px;width:380px;max-width:92vw;font-size:13px;display:none}.pick.show{display:block;animation:in .25s ease both}
@@ -335,8 +335,11 @@ drawModels();if(!isNew)openModel(nm);toast(isNew?`「${nm}」 추가함`:'저장
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 document.getElementById('madd').onclick=()=>modelForm();
 function testRow(r){const p=pct(r),s=ST[r.status]||ST['진행 중지'];const tgt=r.target!=null?`${r.cum??0}/${r.target} ${r.unit||''}`:'';
-const sub=[tgt,r.end?'종료 '+r.end:'',r.note||''].filter(Boolean).map(one).join(' · ');
-return `<div class="tr ${r.status==='NG'?'isng':''} ${r.status==='완료'?'st-done':''}"><div class="nm"><div title="${one(r.item)}"><span class="tag t-${s[0]}">${esc(r.status)}</span> ${one(r.item)}</div><small title="${sub}">${sub||'&nbsp;'}</small></div><div class="bar"><i data-w="${p==null?0:p*100}%" style="background:${s[1]}"></i></div><div class="pc">${p==null?'-':Math.round(p*100)+'%'}</div></div>`}
+const head=[tgt,r.end?'종료 '+r.end:''].filter(Boolean).map(one).join(' · ');
+const nt=String(r.note||'').trim(),multi=/\n/.test(nt);
+const note=nt.split(/\n/).flatMap(x=>(multi?x:x.replace(/\s*→\s*/g,'\n→ ').replace(/,\s+/g,',\n')).replace(/([다요음함됨임])\.\s+/g,'$1.\n').split('\n')).map(x=>x.trim()).filter(Boolean).map(esc).join('\n');
+const sub=[head,note].filter(Boolean).join('\n');
+return `<div class="tr ${r.status==='NG'?'isng':''} ${r.status==='완료'?'st-done':''}"><div class="nm"><div title="${one(r.item)}"><span class="tag t-${s[0]}">${esc(r.status)}</span> ${one(r.item)}</div><small>${sub||'&nbsp;'}</small></div><div class="bar"><i data-w="${p==null?0:p*100}%" style="background:${s[1]}"></i></div><div class="pc">${p==null?'-':Math.round(p*100)+'%'}</div></div>`}
 const byStatus=(x,y)=>ORDER.indexOf(x.status)-ORDER.indexOf(y.status);
 function showDetail(html,top){const el=document.getElementById('detail');const at=top?document.getElementById('kpis'):document.querySelector('.grid2');if(top)at.after(el);else at.before(el);el.classList.remove('show');void el.offsetWidth;el.innerHTML=html;el.classList.add('show');
 el.querySelectorAll('.x:not(#medit)').forEach(b=>b.onclick=()=>{el.classList.remove('show');document.querySelectorAll('.m').forEach(b=>b.classList.remove('on'))});const me=el.querySelector('#medit');if(me)me.onclick=()=>modelForm(me.dataset.m);
