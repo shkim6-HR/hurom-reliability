@@ -772,13 +772,14 @@ setInterval(autoSync,60000);document.addEventListener('visibilitychange',()=>{if
 
 // 웹판(GitHub): 이 PC가 SharePoint Master를 5분마다 확인해 master.xlsx·meta.json으로 올림 → 여기서 1분마다 확인
 if(/^https?:/.test(location.protocol)){H=null;const ob=document.getElementById('sbOpen');if(ob)ob.style.display='none';const od=document.getElementById('sbOd');if(od){od.textContent='원본 엑셀 (SharePoint)';od.href='https://hurom.sharepoint.com/:x:/s/a___c398ba/IQB1NUVmsqRVSbi1bgWbJ0WdATt85z06uSBCl5LztAzDyqc';od.title='Master 원본을 엽니다 — 고치면 몇 분 안에 이 화면에 반영됩니다'}
- let WM='';async function webRead(force){try{
+ let WM='';const GHA='https://api.github.com/repos/shkim6-HR/hurom-reliability/contents/',GHH={headers:{Accept:'application/vnd.github.raw'},cache:'no-store'};const wf=(n,fast)=>fast?fetch(GHA+n+'?ref=main&t='+Date.now(),GHH).then(r=>{if(!r.ok)throw new Error(r.status);return r}):fetch(n+'?'+Date.now(),{cache:'no-store'});
+ async function webRead(force,fast){try{
   // 시험 자료 목록(docs.json)도 이 PC가 SharePoint 폴더를 5분마다 훑어 바뀌면 올림 → 바뀌었으면 화면을 다시 그림
   try{const d=await (await fetch('docs.json?'+Date.now(),{cache:'no-store'})).json();if(d&&d.f&&d.p&&d.asof!==DOCS.asof){DOCS=d;force=true}}catch(e){}
-  const m=await (await fetch('meta.json?'+Date.now(),{cache:'no-store'})).json();if(!force&&m.modified===WM)return;
-  sbRe.classList.add('spin');const b=await (await fetch('master.xlsx?'+Date.now(),{cache:'no-store'})).arrayBuffer();useBuf(b,'SharePoint Master',Date.parse(m.modified));WM=m.modified;
-  sst.innerHTML+=` · 서버 확인 ${hm(new Date(m.checked))}`}catch(e){setSt('Master를 못 읽음 — 잠시 뒤 「⟳ 동기화」를 눌러 주세요 ('+esc(e&&e.message||'')+')',1)}finally{sbRe.classList.remove('spin')}}
- sbRe.onclick=()=>webRead(true);sbRe.title='SharePoint Master 최신본을 다시 읽음 (열어 두면 30초마다 저절로 확인)';
+  const m=await (await wf('meta.json',fast)).json();if(!force&&m.modified===WM)return;
+  sbRe.classList.add('spin');const b=await (await wf('master.xlsx',fast)).arrayBuffer();useBuf(b,'SharePoint Master',Date.parse(m.modified));WM=m.modified;
+  sst.innerHTML+=` · 서버 확인 ${hm(new Date(m.checked))}`}catch(e){if(fast)return webRead(force,false);setSt('Master를 못 읽음 — 잠시 뒤 「⟳ 동기화」를 눌러 주세요 ('+esc(e&&e.message||'')+')',1)}finally{sbRe.classList.remove('spin')}}
+ sbRe.onclick=async()=>{try{await webRead(true,true)}catch(e){webRead(true)}};sbRe.title='SharePoint Master 최신본을 다시 읽음 (열어 두면 30초마다 저절로 확인)';
  webRead(true);setInterval(()=>{if(!document.hidden)webRead(false)},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)webRead(false)});}
 
 // ── 전체 검색 (김선희 님 12-09) — 모델 칸에서 맞은 시험 먼저, 시험 목적 등에서만 맞은 것은 아래에 「목적에서 찾음」
