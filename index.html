@@ -606,7 +606,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return v === undefined ? null : v;
   }
   const num = v => (v === null || v === "" || isNaN(Number(v))) ? null : Number(v);
-  const pct = t => t.status === "완료" ? 100 : Math.min(100, t.progress_pct || 0);
+  // 진척도 칸이 비어 있는(사이클로 표현 불가) 시험은 진행 중 50%, 그 외 0% (선희 2026-12-11, 메일과 같은 규칙)
+  const pct = t => t.status === "완료" ? 100 : (t.progress_pct == null && t.status === "진행 중") ? 50 : Math.min(100, t.progress_pct || 0);
   // 목적 진척도: NG 도 시험을 마친 것으로 센다 (판정까지 끝남)
   const ppct = t => t.status === "NG" ? 100 : pct(t);
   const r1 = x => Math.round(x * 10) / 10;
