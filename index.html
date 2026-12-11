@@ -587,6 +587,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const COL = { requester:1, dept:2, purpose:3, change:4, model:5, received:6, due:7, sample:8, item:9,
     standard:10, equipment:11, daily_hours:12, equip_util:13, unit:14, target:15, today:16,
     cumulative:17, applied_date:18, progress:19, end_date:20, status:21, note:22, share_today:23 };
+  // 열은 3행 머리글 이름으로 찾는다 — 엑셀에 열이 끼어도(12/11 「지연 사유」) 밀리지 않게. 못 찾은 것만 COL 번호.
+  const HEAD = { requester:"의뢰자", dept:"의뢰부서", purpose:"시험목적", change:"변경사항", model:"시험모델", received:"접수일",
+    due:"완료요구일", sample:"시험샘플", item:"시험항목", standard:"시험기준", equipment:"시험장비명", daily_hours:"일일가동시간",
+    equip_util:"시험장비가동률", unit:"단위", target:"목표시험사이클", today:"금일시험사이클", cumulative:"누적시험사이클",
+    applied_date:"시험누적반영일", progress:"시험진척도", end_date:"시험종료일", status:"진행상태", note:"특이사항", share_today:"금일공유" };
+  function colMap(h) {
+    const hs = (h || []).map(x => String(x == null ? "" : x).replace(/\s/g, "")), m = {};
+    for (const k in COL) { const j = hs.findIndex(x => x.startsWith(HEAD[k])); m[k] = j >= 0 ? j : COL[k]; }
+    return m;
+  }
   const ORDER = { "진행 중":0, "NG":1, "진행 예정":2, "진행 중지":3, "완료":4 };
   const pad = n => String(n).padStart(2, "0");
   const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -603,11 +613,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
   function buildReliability(wb, models, recipients) {
     const rows = XLSX.utils.sheet_to_json(wb.Sheets["진행 현황"], { header: 1, raw: true, defval: null, blankrows: true });
+    const C = colMap(rows[2]);
     const tests = [];
     rows.forEach((r, i) => {
-      if (i < 4 || !r || !(val(r[3]) || val(r[9]))) return;
+      if (i < 4 || !r || !(val(r[C.purpose]) || val(r[C.item]))) return;
       const t = {};
-      for (const k in COL) t[k] = val(r[COL[k]]);
+      for (const k in C) t[k] = val(r[C[k]]);
       t.row = i + 1;
       ["target", "today", "cumulative", "daily_hours"].forEach(k => { t[k + "_num"] = num(t[k]); });
       let p = num(t.progress);
