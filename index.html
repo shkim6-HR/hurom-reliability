@@ -34,6 +34,8 @@ h2{font-size:15px;margin:0 0 12px;display:flex;align-items:baseline;justify-cont
 .p .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.p .top span{color:var(--sub)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:0;background:var(--g);border-radius:4px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .tag{font-size:11px;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.jb{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:1px 8px;border-radius:10px;vertical-align:1px}.jb.dl{background:#C62828}.jb.ok{background:#2E7D32}.jb.ah{background:#1565C0}
+.jr{margin-top:5px;font-size:11.5px;color:#7a1f1a;background:#fff3f2;border-left:3px solid #C62828;padding:3px 9px;border-radius:0 4px 4px 0}.jr.e{color:#666;background:#f1f1f1;border-color:#9E9E9E}.jn{margin-top:3px;font-size:11px;color:var(--sub)}
 .t-run{background:var(--g2);color:#24663a}.t-wait{background:var(--wait2);color:#8a5f00}.t-done{background:var(--done2);color:#4f5966}.t-ng{background:var(--ng2);color:var(--ng)}.t-stop{background:#eceeed;color:#5d6460}
 #detail{margin-bottom:14px;display:none}#detail.show{display:block}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -463,7 +465,11 @@ document.getElementById('ngs').innerHTML=ng.length?ng.map(r=>`<div class="ng"><d
 :`<div class="ngnone"><b>${kmode==='오늘'?'오늘 NG 없음':'NG 없음'}</b>${kmode==='오늘'&&all?`누적 NG ${all}건은 「전체 누적」에서 봅니다`:''}</div>`;
 document.querySelectorAll('.ng').forEach((b,i)=>b.style.animationDelay=(.3+i*.05)+'s')}
 drawNg();
-// 장비 가동
+// 일정 대비 지연·당김 (메일 스크립트와 같은 규칙, 선희 2026-12-15): 접수일~요구일 직선 계획 대비 실적 ±10%p. 요구일 당일까지는 지연 아님
+function dueJudge(all,v){const k=new Date(Date.now()+324e5),T=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()),P=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)):null;
+let ps=0,pn=0,lt=0,wg=null,wr='';
+for(const r of all){const a=P(r.recv),d=P(r.due);if(a==null||d==null||d<a)continue;if(d>lt)lt=d;if(d===a)continue;const pl=Math.min(Math.max((T-a)/(d-a)*100,0),100),ip=((r.status==='NG'||r.status==='진행 중지')?1:(pct(r)??0))*100,g=ip-pl;ps+=pl;pn++;if(wg===null||g<wg){wg=g;wr=String(r.dr||'').trim()}}
+if(!pn)return null;const gap=v*100-ps/pn,past=lt<T;return {gap,reason:wr,today:gap<=-10&&!past&&lt===T,k:gap<=-10&&past?'dl':gap>=10?'ah':'ok'}}// 장비 가동
 const circ=2*Math.PI*30;
 // 장비별 가동: 1시간 안에 끝나는 짧은 장비는 숨김 (김선희 님 요청 2026-11-19). 여기 없는 새 장비는 그대로 보임
 const EQ_HIDE=new Set(['내전압 시험기','누설전류계','파워테스터','주파수변환기','온도 기록계','RPM 측정기','저울','각도기','낙하시험기','연필경도시험기','푸쉬풀게이지','UTM','볼 임팩트 해머','오실로스코프','소음 진동 측정기']);
@@ -529,7 +535,9 @@ document.getElementById('purp').innerHTML=Object.entries(PG).map(([p,all])=>[p,a
 const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>(r.status==='NG'||r.status==='진행 중지')?1:(pct(r)??0)).reduce((x,y)=>x+y,0)/all.length);const st=Math.round((all.length-c['진행 예정'])/all.length*100);
 const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(d)))].sort(),last=b.due_latest||ds[ds.length-1];
 const due=last?md(last)+(ds.length>1?' 외 '+(ds.length-1):''):'';
-return `<div class="p"><div class="top"><span class="pname" style="cursor:default;color:inherit">${one(p)}</span><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div></div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
+const dl=dueJudge(all,v);const bdg=dl&&dl.k!=='ok'?`<em class="jb ${dl.k}">${dl.k==='dl'?'지연 −':'당김 +'}${Math.abs(Math.round(dl.gap))}%p</em>`:dl&&dl.k==='ok'&&!dl.today?'<em class="jb ok">정상</em>':'';
+const jx=dl?(dl.k==='dl'?`<div class="jr${dl.reason?'':' e'}"><b>지연 사유</b> ${dl.reason?esc(dl.reason):'사유 미입력'}</div>`:dl.today?'<div class="jn">요구일 당일 · 내일부터 지연 판정</div>':''):'';
+return `<div class="p"><div class="top"><span class="pname" style="cursor:default;color:inherit">${one(p)}${bdg}</span><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div>${jx}</div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
 drawPurp();
 // 전체 누적 = 시험 이력 (김선희 님 12-03: 누적에 진척도·모델·장비가 섞여 이상함 + 끝난 시험 자료는 어디서 보나)
 let hfilter='전체',hall=false;const HF=['전체','진행 중','완료','NG 있음','자료 있음'];
@@ -587,12 +595,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 (function (G) {
   const COL = { requester:1, dept:2, purpose:3, change:4, model:5, received:6, due:7, sample:8, item:9,
     standard:10, equipment:11, daily_hours:12, equip_util:13, unit:14, target:15, today:16,
-    cumulative:17, applied_date:18, progress:19, end_date:20, status:21, note:22, share_today:23 };
+    cumulative:17, applied_date:18, progress:19, end_date:20, status:21, note:22, share_today:23, delay_reason:8 };
   // 열은 3행 머리글 이름으로 찾는다 — 엑셀에 열이 끼어도(12/11 「지연 사유」) 밀리지 않게. 못 찾은 것만 COL 번호.
   const HEAD = { requester:"의뢰자", dept:"의뢰부서", purpose:"시험목적", change:"변경사항", model:"시험모델", received:"접수일",
     due:"완료요구일", sample:"시험샘플", item:"시험항목", standard:"시험기준", equipment:"시험장비명", daily_hours:"일일가동시간",
     equip_util:"시험장비가동률", unit:"단위", target:"목표시험사이클", today:"금일시험사이클", cumulative:"누적시험사이클",
-    applied_date:"시험누적반영일", progress:"시험진척도", end_date:"시험종료일", status:"진행상태", note:"특이사항", share_today:"금일공유" };
+    applied_date:"시험누적반영일", progress:"시험진척도", end_date:"시험종료일", status:"진행상태", note:"특이사항", share_today:"금일공유", delay_reason:"지연사유" };
   function colMap(h) {
     const hs = (h || []).map(x => String(x == null ? "" : x).replace(/\s/g, "")), m = {};
     for (const k in COL) { const j = hs.findIndex(x => x.startsWith(HEAD[k])); m[k] = j >= 0 ? j : COL[k]; }
@@ -734,7 +742,7 @@ function sheetModels(wb){const s=wb.Sheets[MSHEET];if(!s)return [];const a=XLSX.
 function mergeModels(base,add){const n=x=>String(x||'').replace(/\s+/g,'').toLowerCase(),out=base.map(m=>({...m}));
  add.forEach(m=>{const o=out.find(x=>n(x.name)===n(m.name));if(o){if(m.category)o.category=m.category;if(m.aliases.length)o.aliases=[...new Set([...(o.aliases||[]),...m.aliases])];if(m.image)o.image=m.image}else out.push(m)});return out}
 let MCUR=MODELS;
-function toD(d,label){return {rows:d.tests.filter(t=>t.item).map(t=>({purpose:t.purpose,model:one1(t.model_key||t.model)||'미정',recv:t.received,due:t.due,item:t.item,equip:one1(t.equipment),hours:numv(t.daily_hours),unit:t.unit,target:numv(t.target_num,t.target),cum:numv(t.cumulative_num,t.cumulative),prog:numv(t.progress),end:t.end_date,status:t.status,note:t.note,share:t.share_today})),
+function toD(d,label){return {rows:d.tests.filter(t=>t.item).map(t=>({purpose:t.purpose,model:one1(t.model_key||t.model)||'미정',recv:t.received,due:t.due,item:t.item,equip:one1(t.equipment),hours:numv(t.daily_hours),unit:t.unit,target:numv(t.target_num,t.target),cum:numv(t.cumulative_num,t.cumulative),prog:numv(t.progress),end:t.end_date,status:t.status,note:t.note,dr:t.delay_reason,share:t.share_today})),
  equip:d.equipment_list,asof:label,mail:d.mail,purpose:d.by_purpose||{},models:MCUR}}
 const sst=document.getElementById('sst'),sbRe=document.getElementById('sbRe');
 const setSt=(h,warn)=>{sst.innerHTML=h;sst.classList.toggle('warn',!!warn)};
