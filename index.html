@@ -34,7 +34,7 @@ h2{font-size:15px;margin:0 0 12px;display:flex;align-items:baseline;justify-cont
 .p .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.p .top span{color:var(--sub)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:0;background:var(--g);border-radius:4px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .tag{font-size:11px;padding:2px 7px;border-radius:10px;white-space:nowrap}
-.jb{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:1px 8px;border-radius:10px;vertical-align:1px}.jb.dl{background:#C62828}.jb.ok{background:#2E7D32}.jb.ah{background:#1565C0}
+.jb{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:1px 8px;border-radius:10px;vertical-align:1px}.jb.dl{background:#C62828}.jb.ok{background:#2E7D32}.jb.ah{background:#1565C0}.jb.ng{background:#C62828}.jb.st{background:#757575}
 .jr{margin-top:5px;font-size:11.5px;color:#7a1f1a;background:#fff3f2;border-left:3px solid #C62828;padding:3px 9px;border-radius:0 4px 4px 0}.jr.e{color:#666;background:#f1f1f1;border-color:#9E9E9E}.jn{margin-top:3px;font-size:11px;color:var(--sub)}
 .t-run{background:var(--g2);color:#24663a}.t-wait{background:var(--wait2);color:#8a5f00}.t-done{background:var(--done2);color:#4f5966}.t-ng{background:var(--ng2);color:var(--ng)}.t-stop{background:#eceeed;color:#5d6460}
 #detail{margin-bottom:14px;display:none}#detail.show{display:block}
@@ -535,7 +535,7 @@ document.getElementById('purp').innerHTML=Object.entries(PG).map(([p,all])=>[p,a
 const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>(r.status==='NG'||r.status==='진행 중지')?1:(pct(r)??0)).reduce((x,y)=>x+y,0)/all.length);const st=Math.round((all.length-c['진행 예정'])/all.length*100);
 const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(d)))].sort(),last=b.due_latest||ds[ds.length-1];
 const due=last?md(last):'';
-const dl=dueJudge(all,v);const bdg=dl&&dl.k!=='ok'?`<em class="jb ${dl.k}">${dl.k==='dl'?'지연 −':'당김 +'}${Math.abs(Math.round(dl.gap))}%p</em>`:dl&&dl.k==='ok'&&!dl.today?'<em class="jb ok">정상</em>':'';
+const fin=!c['진행 중']&&!c['진행 예정']&&!c['완료']&&(c.NG+c['진행 중지'])>0;const dl=fin?null:dueJudge(all,v);const bdg=fin?(c.NG?'<em class="jb ng">NG</em>':'<em class="jb st">중지</em>'):dl&&dl.k!=='ok'?`<em class="jb ${dl.k}">${dl.k==='dl'?'지연 −':'당김 +'}${Math.abs(Math.round(dl.gap))}%p</em>`:dl&&dl.k==='ok'&&!dl.today?'<em class="jb ok">정상</em>':'';
 const jx=dl?(dl.k==='dl'?`<div class="jr${dl.reason?'':' e'}"><b>지연 사유</b> ${dl.reason?esc(dl.reason):'사유 미입력'}</div>`:dl.today?'<div class="jn">요구일 당일 · 내일부터 지연 판정</div>':''):'';
 return `<div class="p"><div class="top"><span class="pname" style="cursor:default;color:inherit">${one(p)}${bdg}</span><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · 중지 ${c['진행 중지']} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div>${jx}</div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
 drawPurp();
