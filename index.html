@@ -482,6 +482,7 @@ document.querySelectorAll('.eq').forEach((b,i)=>{b.style.animationDelay=(.3+i*.0
 const BP=D.purpose||{},md=d=>d.slice(5).replace('-','/');
 // ── 시험 자료 열람 (SharePoint 2026년_시험 의뢰 폴더 목록 · 목적 ↔ TR 폴더 짝은 곽두팔이 맞춤)
 const DN=s=>String(s??'').replace(/\s+/g,' ').trim();
+const NK=s=>DN(s).toLowerCase().replace(/[\s_-]/g,''),SK=x=>NK(x.p+' '+x.rs.map(r=>[r.model,r.mraw,r.sample,r.item].join(' ')).join(' '));
 const DOCP={};for(const k in DOCS.p)DOCP[DN(k)]=DOCS.p[k];
 const docSrc=p=>(DOCP[DN(p)]||[]).map(k=>DOCS.f[k]).filter(Boolean);
 const docFiles=p=>docSrc(p).flatMap(s=>s.f);
@@ -515,7 +516,7 @@ document.getElementById('docpane').innerHTML=`<div class="dtop"><div class="lab"
 showDocov();const b=document.getElementById('dback');if(b)b.onclick=e=>{e.preventDefault();docBack()}}
 function openDocLib(q){const g={};R.forEach(r=>{const k=DN(r.purpose);if(k)(g[k]??=[]).push(r)});
 const list=Object.entries(g).map(([p,rs])=>({p,rs,recv:rs.map(r=>r.recv||'').sort().pop()||'',f:docFiles(p)})).map(x=>({...x,fn:docSrc(x.p).map(s=>s.n).filter(n=>/^TR-/.test(n)).sort().pop()||''})).sort((a,b)=>(!a.fn-!b.fn)||b.fn.localeCompare(a.fn,'ko',{numeric:true})||b.recv.localeCompare(a.recv)); // 폴더 이름 역순 = TR 번호 큰 것(최신) 먼저
-const draw=q=>{const w=DN(q).toLowerCase(),L=list.filter(x=>!w||(x.p+' '+x.rs.map(r=>r.model).join(' ')).toLowerCase().includes(w));
+const draw=q=>{const w=NK(q),L=list.filter(x=>!w||SK(x).includes(w));
 document.getElementById('dlist').innerHTML=L.map(x=>{const pl=x.f.filter(f=>f[1]==='plan').length,rs=x.f.filter(f=>f[1]==='result').length,c=cnt(x.rs),live=c['진행 중']+c['진행 예정'];
 return `<button class="lrow" data-p="${esc(x.p)}"><div class="lt"><b>${esc(x.p)}</b><span>${x.fn?esc(x.fn.split(/\s+/)[0])+' · ':''}${esc([...new Set(x.rs.map(r=>DN(r.model)))].join(', '))}${x.recv?' · 의뢰 '+esc(md(x.recv)):''}${live?' · 진행 중':''}</span></div><div class="lc">${x.f.length?(pl?`<span class="dchip">📋 계획 ${pl}${x.f.some(f=>f[1]==='plan'&&dExt(f[0])==='pdf')?' · PDF':''}</span>`:'')+(rs?`<span class="dchip">📊 결과 ${rs}${x.f.some(f=>f[1]==='result'&&dExt(f[0])==='pdf')?' · PDF':''}</span>`:'')+(!pl&&!rs?`<span class="dchip">📁 ${x.f.length}</span>`:''):'<span class="dchip none">자료 없음</span>'}</div><span class="go">›</span></button>`}).join('')||'<div class="kempty" style="padding:14px">찾는 목적이 없어요</div>';
 document.querySelectorAll('#dlist .lrow').forEach(b=>b.onclick=()=>openDocs(b.dataset.p,()=>openDocLib(document.getElementById('dq')?.value||w)))};
@@ -547,8 +548,8 @@ function histList(){const g={};R.forEach(r=>{const k=DN(r.purpose)||'목적 미�
 return Object.entries(g).map(([p,rs])=>{const c=cnt(rs),recv=rs.map(r=>r.recv||'').filter(d=>/^\d{4}-/.test(d)).sort()[0]||'',ends=rs.map(r=>String(r.end||'')).filter(e=>mdN(e)).sort((a,b)=>mdN(a)-mdN(b)).map(e=>{const n=mdN(e);return Math.floor(n/100)+'/'+n%100});
 const st=c['진행 중']?['진행 중','hrun']:c['진행 예정']?['진행 예정','hwait']:c.NG?['NG 종료','hng']:(c['진행 중지']&&!c['완료'])?['중지','hstop']:['완료','hdone'];
 return {p,rs,c,st,recv,end:st[1]==='hrun'||st[1]==='hwait'?'':(ends.pop()||''),f:docFiles(p)}}).sort((a,b)=>b.recv.localeCompare(a.recv)||a.p.localeCompare(b.p))}
-function drawHist(){if(kmode!=='누적')return;const all=histList(),w=DN(document.getElementById('hq').value).toLowerCase();
-const L=all.filter(x=>hOk(hfilter,x)&&(!w||(x.p+' '+x.rs.map(r=>r.model).join(' ')).toLowerCase().includes(w))),show=hall||w?L:L.slice(0,25);
+function drawHist(){if(kmode!=='누적')return;const all=histList(),w=NK(document.getElementById('hq').value);
+const L=all.filter(x=>hOk(hfilter,x)&&(!w||SK(x).includes(w))),show=hall||w?L:L.slice(0,25);
 document.getElementById('hf').innerHTML=HF.map(f=>`<button class="${f===hfilter?'on':''}">${f} ${all.filter(x=>hOk(f,x)).length}</button>`).join('');
 document.querySelectorAll('#hf button').forEach((b,i)=>b.onclick=()=>{hfilter=HF[i];hall=false;drawHist()});
 document.getElementById('htbl').innerHTML=show.map(x=>{const n=x.rs.length,pl=x.f.filter(f=>f[1]==='plan'),rs=x.f.filter(f=>f[1]==='result'),pdf=a=>a.some(f=>dExt(f[0])==='pdf')?' PDF':'';
@@ -742,7 +743,7 @@ function sheetModels(wb){const s=wb.Sheets[MSHEET];if(!s)return [];const a=XLSX.
 function mergeModels(base,add){const n=x=>String(x||'').replace(/\s+/g,'').toLowerCase(),out=base.map(m=>({...m}));
  add.forEach(m=>{const o=out.find(x=>n(x.name)===n(m.name));if(o){if(m.category)o.category=m.category;if(m.aliases.length)o.aliases=[...new Set([...(o.aliases||[]),...m.aliases])];if(m.image)o.image=m.image}else out.push(m)});return out}
 let MCUR=MODELS;
-function toD(d,label){return {rows:d.tests.filter(t=>t.item).map(t=>({purpose:t.purpose,model:one1(t.model_key||t.model)||'미정',recv:t.received,due:t.due,item:t.item,equip:one1(t.equipment),hours:numv(t.daily_hours),unit:t.unit,target:numv(t.target_num,t.target),cum:numv(t.cumulative_num,t.cumulative),prog:numv(t.progress),end:t.end_date,status:t.status,note:t.note,dr:t.delay_reason,share:t.share_today})),
+function toD(d,label){return {rows:d.tests.filter(t=>t.item).map(t=>({purpose:t.purpose,model:one1(t.model_key||t.model)||'미정',mraw:one1(t.model),sample:one1(t.sample),recv:t.received,due:t.due,item:t.item,equip:one1(t.equipment),hours:numv(t.daily_hours),unit:t.unit,target:numv(t.target_num,t.target),cum:numv(t.cumulative_num,t.cumulative),prog:numv(t.progress),end:t.end_date,status:t.status,note:t.note,dr:t.delay_reason,share:t.share_today})),
  equip:d.equipment_list,asof:label,mail:d.mail,purpose:d.by_purpose||{},models:MCUR}}
 const sst=document.getElementById('sst'),sbRe=document.getElementById('sbRe');
 const setSt=(h,warn)=>{sst.innerHTML=h;sst.classList.toggle('warn',!!warn)};
