@@ -467,9 +467,9 @@ document.querySelectorAll('.ng').forEach((b,i)=>b.style.animationDelay=(.3+i*.05
 drawNg();
 // 일정 대비 지연·당김 (메일 스크립트와 같은 규칙, 선희 2026-12-15): 접수일~요구일 직선 계획 대비 실적 ±10%p. 요구일 당일까지는 지연 아님
 function dueJudge(all,v){const k=new Date(Date.now()+324e5),T=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()),P=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)):null;
-let ps=0,pn=0,lt=0,wg=null,wr='';
-for(const r of all){const a=P(r.recv),d=P(r.due);if(a==null||d==null||d<a)continue;if(d>lt)lt=d;if(d===a)continue;const pl=Math.min(Math.max((T-a)/(d-a)*100,0),100),ip=((r.status==='NG'||r.status==='진행 중지')?1:(pct(r)??0))*100,g=ip-pl;ps+=pl;pn++;if(wg===null||g<wg){wg=g;wr=String(r.dr||'').trim()}}
-if(!pn)return null;const gap=v*100-ps/pn,past=lt<T;return {gap,reason:wr,today:gap<=-10&&!past&&lt===T,k:gap<=-10&&past?'dl':gap>=10?'ah':'ok'}}// 장비 가동
+let ps=0,pn=0,lt=0,wg=null,wr='',sd=0;
+for(const r of all){const a=P(r.recv),d=P(r.due);if(a==null||d==null||d<a)continue;if(d>lt)lt=d;if(d===a){if(r.status==='완료')sd++;continue}const pl=Math.min(Math.max((T-a)/(d-a)*100,0),100),ip=((r.status==='NG'||r.status==='진행 중지')?1:(pct(r)??0))*100,g=ip-pl;ps+=pl;pn++;if(wg===null||g<wg){wg=g;wr=String(r.dr||'').trim()}}
+if(!pn)return sd?{gap:0,reason:'',today:false,k:'ok',same:lt}:null;const gap=v*100-ps/pn,past=lt<T;return {gap,reason:wr,today:gap<=-10&&!past&&lt===T,k:gap<=-10&&past?'dl':gap>=10?'ah':'ok'}}// 장비 가동
 const circ=2*Math.PI*30;
 // 장비별 가동: 1시간 안에 끝나는 짧은 장비는 숨김 (김선희 님 요청 2026-11-19). 여기 없는 새 장비는 그대로 보임
 const EQ_HIDE=new Set(['내전압 시험기','누설전류계','파워테스터','주파수변환기','온도 기록계','RPM 측정기','저울','각도기','낙하시험기','연필경도시험기','푸쉬풀게이지','UTM','볼 임팩트 해머','오실로스코프','소음 진동 측정기']);
@@ -536,7 +536,7 @@ const pv=b.progress_all;const v=pv!=null?pv/100:(all.map(r=>(r.status==='NG'||r.
 const ds=b.due_dates||[...new Set(all.map(r=>r.due).filter(d=>d&&/^\d{4}-/.test(d)))].sort(),last=b.due_latest||ds[ds.length-1];
 const due=last?md(last):'';
 const fin=!c['진행 중']&&!c['진행 예정']&&!c['완료']&&(c.NG+c['진행 중지'])>0;const dl=fin?null:dueJudge(all,v);const bdg=fin?(c.NG?'<em class="jb ng">NG</em>':'<em class="jb st">중지</em>'):dl&&dl.k!=='ok'?`<em class="jb ${dl.k}">${dl.k==='dl'?'지연 −':'당김 +'}${Math.abs(Math.round(dl.gap))}%p</em>`:dl&&dl.k==='ok'&&!dl.today?'<em class="jb ok">정상</em>':'';
-const jx=dl?(dl.k==='dl'?`<div class="jr${dl.reason?'':' e'}"><b>지연 사유</b> ${dl.reason?esc(dl.reason):'사유 미입력'}</div>`:dl.today?'<div class="jn">요구일 당일 · 내일부터 지연 판정</div>':''):'';
+const jx=dl?(dl.k==='dl'?`<div class="jr${dl.reason?'':' e'}"><b>지연 사유</b> ${dl.reason?esc(dl.reason):'사유 미입력'}</div>`:dl.same?`<div class="jn">요구일 ${md(new Date(dl.same).toISOString().slice(0,10))} 당일 건</div>`:dl.today?'<div class="jn">요구일 당일 · 내일부터 지연 판정</div>':''):'';
 return `<div class="p"><div class="top"><span class="pname" style="cursor:default;color:inherit">${one(p)}${bdg}</span><span>${due?`<span title="${esc(ds.map(md).join(', '))}">요구일 ${esc(due)}</span> · `:''}진행 ${c['진행 중']} · 예정 ${c['진행 예정']} · 완료 ${c['완료']} · NG ${c.NG} · 중지 ${c['진행 중지']} · <span title="진행 예정이 아닌 항목 비율">착수 ${st}%</span> · <b style="color:var(--ink)" title="(완료+NG 건수 + 나머지 진행률 합) ÷ 전체">${(Math.round(v*1000)/10)}%</b></span></div><div class="bar"><i data-w="${v*100}%"></i></div>${jx}</div>`}).join('')||'<div class="sub">해당 목적 없음</div>';fill()}
 drawPurp();
 // 전체 누적 = 시험 이력 (김선희 님 12-03: 누적에 진척도·모델·장비가 섞여 이상함 + 끝난 시험 자료는 어디서 보나)
