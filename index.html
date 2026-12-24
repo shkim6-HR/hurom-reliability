@@ -354,7 +354,8 @@ function icon(e){if(!e)return IC.none;const k=[['항온항습','chamber'],['염�
 function mv(e){if(!e)return 'mv-none';const k=[['항온항습','chamber'],['염수','salt'],['내열탕','bath'],['식기','dish'],['낙하','drop'],['내구','motor'],['저울','scale'],['UTM','utm'],['해머','hammer'],['소음','wave'],['진동','wave'],['수동','hand'],['연필','pencil']].find(x=>e.includes(x[0]));return 'mv-'+(k?k[1]:'meter')}
 const R=D.rows,NOEQ='장비 미지정 (육안·수작업)';
 const isRun=r=>r.status==='진행 중',active=r=>r.status==='진행 중'||r.status==='진행 예정';
-const pct=r=>r.status==='완료'?1:(r.prog!=null?Math.max(0,Math.min(1,r.prog)):null);
+const tspan=r=>{if(r.status!=='진행 중'||r.prog!=null)return null;const k=new Date(Date.now()+324e5),T=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()),P=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)):null,a=P(r.recv),d=P(r.due);return a!=null&&d!=null&&d>a?Math.min(Math.max((T-a)/(d-a),0),.99):.5};/* 진척도 칸이 빈 진행 중: 접수일~요구일 경과율(최대 99%), 날짜 없으면 50% (선희 2026-12-24) */
+const pct=r=>r.status==='완료'?1:(r.prog!=null?Math.max(0,Math.min(1,r.prog)):tspan(r));
 const cnt=a=>{const c={};ORDER.forEach(s=>c[s]=0);a.forEach(r=>c[r.status]!=null&&c[r.status]++);return c};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const one=s=>esc(String(s??'').replace(/\s*\n\s*/g,' '));
@@ -433,7 +434,7 @@ const head=[tgt,r.end?'종료 '+r.end:''].filter(Boolean).map(one).join(' · ');
 const nt=String(r.note||'').trim(),multi=/\n/.test(nt);
 const note=nt.split(/\n/).flatMap(x=>(multi?x:x.replace(/\s*→\s*/g,'\n→ ').replace(/,\s+/g,',\n')).replace(/([다요음함됨임])\.\s+/g,'$1.\n').split('\n')).map(x=>x.trim()).filter(Boolean).map(esc).join('\n');
 const sub=[head,note].filter(Boolean).join('\n');
-return `<div class="tr ${r.status==='NG'?'isng':''} ${r.status==='완료'?'st-done':''}"><div class="nm"><div title="${one(r.item)}"><span class="tag t-${s[0]}">${esc(r.status)}</span> ${one(r.item)}</div><small>${sub||'&nbsp;'}</small></div><div class="bar"><i data-w="${p==null?0:p*100}%" style="background:${s[1]}"></i></div><div class="pc">${p==null?'-':Math.round(p*100)+'%'}</div></div>`}
+return `<div class="tr ${r.status==='NG'?'isng':''} ${r.status==='완료'?'st-done':''}"><div class="nm"><div title="${one(r.item)}"><span class="tag t-${s[0]}">${esc(r.status)}</span> ${one(r.item)}</div><small>${sub||'&nbsp;'}</small></div><div class="bar"><i data-w="${p==null?0:p*100}%" style="background:${s[1]}"></i></div><div class="pc">${p==null?'-':(r.status==='진행 중'&&r.prog==null?'~':'')+Math.round(p*100)+'%'}</div></div>`}
 const byStatus=(x,y)=>ORDER.indexOf(x.status)-ORDER.indexOf(y.status);
 function showDetail(html,top){const el=document.getElementById('detail');const at=top?document.getElementById('kpis'):document.querySelector('.grid2');if(top)at.after(el);else at.before(el);el.classList.remove('show');void el.offsetWidth;el.innerHTML=html;el.classList.add('show');
 el.querySelectorAll('.x:not(#medit)').forEach(b=>b.onclick=()=>{el.classList.remove('show');document.querySelectorAll('.m').forEach(b=>b.classList.remove('on'))});const me=el.querySelector('#medit');if(me)me.onclick=()=>modelForm(me.dataset.m);
@@ -617,7 +618,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   const num = v => (v === null || v === "" || isNaN(Number(v))) ? null : Number(v);
   // 진척도 칸이 비어 있는(사이클로 표현 불가) 시험은 진행 중 50%, 그 외 0% (선희 2026-12-11, 메일과 같은 규칙)
-  const pct = t => t.status === "완료" ? 100 : (t.progress_pct == null && t.status === "진행 중") ? 50 : Math.min(100, t.progress_pct || 0);
+  const pct = t => t.status === "완료" ? 100 : (t.progress_pct == null && t.status === "진행 중") ? blankByDate(t) : Math.min(100, t.progress_pct || 0);
+  // 진척도 칸이 빈 진행 중: 접수일~완료요구일 경과율(최대 99), 날짜를 못 읽거나 기간 0이면 50 (선희 2026-12-24)
+  const blankByDate = t => { const P = s => /^\d{4}-\d\d-\d\d/.test(s || "") ? Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : null; const k = new Date(Date.now() + 324e5), T = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()), a = P(t.received), d = P(t.due); return a != null && d != null && d > a ? Math.min(Math.max(Math.floor((T - a) / (d - a) * 100), 0), 99) : 50; };
   // 목적 진척도: NG 도 시험을 마친 것으로 센다 (판정까지 끝남)
   const ppct = t => (t.status === "NG" || t.status === "진행 중지") ? 100 : pct(t); // 진행 중지도 NG처럼 마친 것으로 센다 (선희 2026-12-14)
   const r1 = x => Math.round(x * 10) / 10;
